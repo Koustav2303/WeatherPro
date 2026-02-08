@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* --- GLOBAL RESETS --- */
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background-color: #0f172a; /* Fallback dark blue */
+  color: white;
+  font-family: 'Inter', sans-serif;
+}
+
+/* --- THE "PRO" GLASS SCROLLBAR --- */
+/* This targets any element with the class 'custom-scrollbar' */
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;               /* Very thin width */
+  height: 6px;              /* Very thin height (for horizontal) */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;  /* The background is invisible */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1); /* 10% opacity white (barely visible) */
+  border-radius: 50px;       /* Perfectly round */
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3); /* 30% opacity on hover (so you can see it) */
+}
+
+/* --- UTILITY: HIDE SCROLLBAR COMPLETELY --- */
+/* Use this class if you want NO scrollbar at all (like for the horizontal list) */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
