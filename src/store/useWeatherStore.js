@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 export const useWeatherStore = create((set) => ({
   city: 'Bangalore', // Default city
-  unit: 'c', // 'c' for Celsius, 'f' for Fahrenheit
+  unit: 'c',         // 'c' for Celsius, 'f' for Fahrenheit
   theme: 'light',
   
   setCity: (newCity) => set({ city: newCity }),

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useWeather } from '../hooks/useWeather';
-import { useWeatherStore } from '../store/useWeatherStore';
+import { useWeather } from '../hooks/useWeather';         // Correct import
+import { useWeatherStore } from '../store/useWeatherStore'; // Correct import
 import { 
   Loader2, Search, Wind, Droplets, Eye, Thermometer, 
   MapPin, CalendarDays, Navigation, Sun, Moon, Gauge, 
@@ -14,7 +14,7 @@ const Dashboard = () => {
   const { data, isLoading, isError } = useWeather();
   const { setCity, unit, toggleUnit } = useWeatherStore(); 
   const [searchInput, setSearchInput] = useState("");
-  const [forecastView, setForecastView] = useState('daily');
+  const [forecastView, setForecastView] = useState('daily'); // 'daily' or 'hourly'
 
   // --- HELPER 1: Temperature Conversion ---
   const getTemp = (tempC) => {
@@ -25,16 +25,22 @@ const Dashboard = () => {
   // --- HELPER 2: AI Briefing Logic ---
   const getBriefing = (current) => {
     const tips = [];
+    
+    // 1. Outfit Logic
     if (current.temp_c < 10) tips.push({ icon: <Shirt size={18} className="text-blue-300"/>, text: "Freezing. Wear a heavy coat." });
     else if (current.temp_c < 20) tips.push({ icon: <Shirt size={18} className="text-cyan-300"/>, text: "Cool. A hoodie is perfect." });
     else if (current.temp_c > 30) tips.push({ icon: <Shirt size={18} className="text-orange-300"/>, text: "Hot! Wear breathable clothes." });
     else tips.push({ icon: <Shirt size={18} className="text-emerald-300"/>, text: "Comfortable. Enjoy the day!" });
 
+    // 2. Weather Warnings
     const cond = current.condition.text.toLowerCase();
     if (cond.includes("rain") || cond.includes("drizzle")) tips.push({ icon: <Umbrella size={18} className="text-blue-400"/>, text: "Rainy. Take an umbrella." });
     if (current.uv > 6) tips.push({ icon: <Sun size={18} className="text-yellow-400"/>, text: "High UV. Use sunscreen." });
+    
+    // Default tip if empty
     if (tips.length === 0) tips.push({ icon: <CheckCircle size={18} className="text-gray-400"/>, text: "Conditions are clear." });
 
+    // 3. Score
     let score = 10;
     if (cond.includes("rain")) score -= 3;
     if (current.wind_kph > 20) score -= 2;
@@ -71,9 +77,11 @@ const Dashboard = () => {
   const { tips, score } = getBriefing(current);
   const aqiStatus = getAqiStatus(aqi);
 
-  const hourlyForecast = forecast.forecastday[0].hour.filter((_, i) => i % 3 === 0);
+  // Prepare Forecast Data (Daily vs Hourly)
+  const hourlyForecast = forecast.forecastday[0].hour.filter((_, i) => i % 3 === 0); // Every 3 hours
   const displayForecast = forecastView === 'daily' ? forecast.forecastday : hourlyForecast;
 
+  // Animation Variants
   const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1 } } };
   const item = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
 
@@ -113,13 +121,18 @@ const Dashboard = () => {
       {/* --- RIGHT PANEL --- */}
       <div className="col-span-1 lg:col-span-2 p-6 md:p-8 overflow-y-auto custom-scrollbar flex flex-col gap-6 relative h-full">
         
+        {/* NEW: WEATHER ALERT BANNER */}
         {alerts?.alert?.length > 0 && (
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="bg-red-500/20 border border-red-500/50 p-4 rounded-2xl flex items-start gap-3">
              <AlertTriangle className="text-red-400 shrink-0 animate-pulse" />
-             <div><h3 className="font-bold text-red-200 text-sm uppercase">Severe Weather Alert</h3><p className="text-xs opacity-80 mt-1 line-clamp-2">{alerts.alert[0].headline}</p></div>
+             <div>
+               <h3 className="font-bold text-red-200 text-sm uppercase">Severe Weather Alert</h3>
+               <p className="text-xs opacity-80 mt-1 line-clamp-2">{alerts.alert[0].headline}</p>
+             </div>
           </motion.div>
         )}
 
+        {/* 1. AI SMART BRIEFING */}
         <motion.div variants={item} className="bg-gradient-to-br from-indigo-500/20 to-purple-500/20 p-6 rounded-3xl border border-white/10 relative overflow-hidden shadow-lg shrink-0 min-h-[220px]">
            <div className="absolute -top-10 -right-10 opacity-20"><Sparkles size={150} /></div>
            <div className="flex items-center gap-3 mb-6 relative z-10">
@@ -146,32 +159,53 @@ const Dashboard = () => {
            </div>
         </motion.div>
 
+        {/* 2. FORECAST (With Hourly Toggle) */}
         <motion.div variants={item} className="shrink-0">
           <div className="flex items-center justify-between mb-4">
              <h2 className="text-lg font-bold flex items-center gap-2 opacity-80"><CalendarDays className="w-5 h-5" /> Forecast</h2>
+             
+             {/* Toggle Switch */}
              <div className="flex bg-black/30 p-1 rounded-xl border border-white/10">
-                <button onClick={() => setForecastView('daily')} className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${forecastView === 'daily' ? 'bg-white/20 text-white' : 'text-white/40 hover:text-white/60'}`}>7 Days</button>
-                <button onClick={() => setForecastView('hourly')} className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${forecastView === 'hourly' ? 'bg-white/20 text-white' : 'text-white/40 hover:text-white/60'}`}>24 Hours</button>
+                <button 
+                  onClick={() => setForecastView('daily')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${forecastView === 'daily' ? 'bg-white/20 text-white' : 'text-white/40 hover:text-white/60'}`}
+                >
+                  7 Days
+                </button>
+                <button 
+                  onClick={() => setForecastView('hourly')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${forecastView === 'hourly' ? 'bg-white/20 text-white' : 'text-white/40 hover:text-white/60'}`}
+                >
+                  24 Hours
+                </button>
              </div>
           </div>
+          
           <div className="flex gap-3 overflow-x-auto pb-4 snap-x snap-mandatory hide-scrollbar">
               {displayForecast.map((item, i) => {
                   const isDaily = forecastView === 'daily';
-                  const dateLabel = isDaily ? (i === 0 ? 'Today' : new Date(item.date).toLocaleDateString('en-US', { weekday: 'short' })) : new Date(item.time).toLocaleTimeString([], {hour: 'numeric'});
+                  const dateLabel = isDaily 
+                    ? (i === 0 ? 'Today' : new Date(item.date).toLocaleDateString('en-US', { weekday: 'short' }))
+                    : new Date(item.time).toLocaleTimeString([], {hour: 'numeric'});
                   const tempMax = isDaily ? item.day.maxtemp_c : item.temp_c;
                   const tempMin = isDaily ? item.day.mintemp_c : null;
                   const icon = isDaily ? item.day.condition.icon : item.condition.icon;
+
                   return (
                     <div key={i} className="snap-start min-w-[100px] bg-white/5 p-3 rounded-2xl border border-white/5 flex flex-col items-center gap-2 hover:bg-white/10 transition">
                         <p className="text-xs opacity-60 font-medium">{dateLabel}</p>
                         <img src={icon} className="w-10 h-10" />
-                        <div className="flex gap-2 text-sm"><span className="font-bold">{getTemp(tempMax)}°</span>{tempMin !== null && <span className="opacity-50">{getTemp(tempMin)}°</span>}</div>
+                        <div className="flex gap-2 text-sm">
+                          <span className="font-bold">{getTemp(tempMax)}°</span>
+                          {tempMin !== null && <span className="opacity-50">{getTemp(tempMin)}°</span>}
+                        </div>
                     </div>
                   )
               })}
           </div>
         </motion.div>
 
+        {/* 3. Highlights */}
         <motion.div variants={item} className="grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0">
            <HighlightCard title="Air Quality" icon={<Wind className="w-4 h-4" />} value={aqi || "-"} status={aqiStatus.text} statusColor={aqiStatus.color} />
            <HighlightCard title="UV Index" icon={<Sun className="w-4 h-4" />} value={current.uv} status={current.uv > 5 ? "High" : "Low"} statusColor={current.uv > 5 ? "text-red-400" : "text-green-400"} />
@@ -181,8 +215,8 @@ const Dashboard = () => {
            </div>
         </motion.div>
 
-        {/* 4. Graph (Fixed Height applied here) */}
-        <motion.div variants={item} className="h-[300px] w-full bg-white/5 rounded-3xl border border-white/5 p-4 relative overflow-hidden mb-10 lg:mb-0 shrink-0">
+        {/* 4. Graph */}
+        <motion.div variants={item} className="w-full h-[300px] min-h-[300px] shrink-0 bg-white/5 rounded-3xl border border-white/5 p-4 relative overflow-hidden mb-10 lg:mb-0">
              <h3 className="text-xs font-bold uppercase opacity-60 mb-4 absolute top-4 left-6 z-10">Temperature Trend</h3>
              <div className="w-full h-full mt-2"><WeatherGraph data={data} /></div>
         </motion.div>

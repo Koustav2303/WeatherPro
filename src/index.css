@@ -1,4 +1,6 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* --- GLOBAL RESETS --- */
 body {
@@ -8,31 +10,31 @@ body {
   background-color: #0f172a; /* Fallback dark blue */
   color: white;
   font-family: 'Inter', sans-serif;
+  overflow-x: hidden; /* Prevent horizontal scroll on mobile */
 }
 
 /* --- THE "PRO" GLASS SCROLLBAR --- */
-/* This targets any element with the class 'custom-scrollbar' */
-
+/* Target any element with class 'custom-scrollbar' */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;               /* Very thin width */
   height: 6px;              /* Very thin height (for horizontal) */
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;  /* The background is invisible */
+  background: transparent;  /* Invisible track */
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1); /* 10% opacity white (barely visible) */
+  background: rgba(255, 255, 255, 0.1); /* 10% opacity white */
   border-radius: 50px;       /* Perfectly round */
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3); /* 30% opacity on hover (so you can see it) */
+  background: rgba(255, 255, 255, 0.3); /* 30% opacity on hover */
 }
 
 /* --- UTILITY: HIDE SCROLLBAR COMPLETELY --- */
-/* Use this class if you want NO scrollbar at all (like for the horizontal list) */
+/* For horizontal lists like the 7-day forecast */
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -40,4 +42,12 @@ body {
 .hide-scrollbar {
   -ms-overflow-style: none;  /* IE and Edge */
   scrollbar-width: none;  /* Firefox */
+}
+
+/* --- ANIMATION UTILITIES --- */
+/* Smooth transition for background colors */
+.transition-colors {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
 }
